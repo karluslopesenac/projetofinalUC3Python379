@@ -1,0 +1,38 @@
+{% extends "base.html" %}
+
+{% block conteudo %}
+<h1>{{ e.codigo }} — {{ e.nome }}</h1>
+
+{% for categoria, msg in get_flashed_messages(with_categories=true) %}
+  <div class="alerta {{ categoria }}">{{ msg }}</div>
+{% endfor %}
+
+<dl class="ficha">
+  <dt>Código</dt>        <dd>{{ e.codigo }}</dd>
+  <dt>Nome</dt>          <dd>{{ e.nome }}</dd>
+  <dt>Marca</dt>         <dd>{{ e.marca or '—' }}</dd>
+  <dt>Modelo</dt>        <dd>{{ e.modelo or '—' }}</dd>
+  <dt>Número de série</dt><dd>{{ e.numero_serie }}</dd>
+  <dt>Data de aquisição</dt><dd>{{ e.data_aquisicao }}</dd>
+  <dt>Valor</dt>         <dd>R$ {{ '%.2f'|format(e.valor) }}</dd>
+  <dt>Estado</dt>        <dd>{{ e.estado|capitalize }}</dd>
+  <dt>Categoria</dt>     <dd>{{ e.categoria }}</dd>
+  <dt>Local</dt>         <dd>{{ e.local or '—' }}</dd>
+</dl>
+
+<div class="acoes">
+  <a href="{{ url_for('equipamentos.lista') }}">← Voltar à lista</a>
+
+  {% if usuario_atual.perfil == 'administrador' %}
+    <a class="botao" href="{{ url_for('equipamentos.editar', equipamento_id=e.id) }}">Editar</a>
+
+    <form method="post"
+          action="{{ url_for('equipamentos.excluir', equipamento_id=e.id) }}"
+          onsubmit="return confirm('Excluir o equipamento {{ e.codigo }}? Esta ação não pode ser desfeita.');"
+          class="inline">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+      <button type="submit" class="perigo">Excluir</button>
+    </form>
+  {% endif %}
+</div>
+{% endblock %}
