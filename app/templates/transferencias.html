@@ -1,0 +1,38 @@
+{% extends "base.html" %}
+{% block titulo %}Histórico de transferências{% endblock %}
+{% block conteudo %}
+<div class="bloco__titulo">
+  <h1>Histórico de transferências</h1>
+  <a class="botao" id="btn-exportar"
+     href="{{ url_for('ui.exportar_csv') }}{% if request.query_string %}?{{ request.query_string.decode() }}{% endif %}">
+    ⬇ Exportar CSV
+  </a>
+</div>
+
+<form class="filtros" method="get" action="{{ url_for('ui.transferencias') }}">
+  <label>Busca
+    <input type="search" name="q" value="{{ args.get('q', '') }}" placeholder="Equipamento, responsável…">
+  </label>
+  <label>De
+    <input type="date" name="inicio" value="{{ args.get('inicio', '') }}">
+  </label>
+  <label>Até
+    <input type="date" name="fim" value="{{ args.get('fim', '') }}">
+  </label>
+  <label>Local
+    <select name="local">
+      <option value="">Todos</option>
+      {% for l in locais %}
+        <option value="{{ l }}" {{ 'selected' if args.get('local') == l }}>{{ l }}</option>
+      {% endfor %}
+    </select>
+  </label>
+  <div class="filtros__acoes">
+    <button class="botao" type="submit">Filtrar</button>
+    <a class="botao botao--leve" href="{{ url_for('ui.transferencias') }}">Limpar</a>
+  </div>
+</form>
+
+<p class="contagem" aria-live="polite">{{ itens|length }} registro(s)</p>
+{% with filtravel = True %}{% include "_tabela_transferencias.html" %}{% endwith %}
+{% endblock %}

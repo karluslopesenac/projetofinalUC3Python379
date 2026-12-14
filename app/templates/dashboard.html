@@ -1,0 +1,21 @@
+{% extends "base.html" %}
+{% block titulo %}Painel{% endblock %}
+{% block conteudo %}
+<h1>Painel inicial</h1>
+
+<section class="cartoes" aria-label="Resumo">
+  <article class="cartao"><span class="cartao__numero">{{ resumo.total }}</span><span class="cartao__rotulo">Equipamentos</span></article>
+  <article class="cartao cartao--uso"><span class="cartao__numero">{{ resumo.em_uso }}</span><span class="cartao__rotulo">Em uso</span></article>
+  <article class="cartao cartao--ok"><span class="cartao__numero">{{ resumo.disponiveis }}</span><span class="cartao__rotulo">Disponíveis</span></article>
+  <article class="cartao cartao--alerta"><span class="cartao__numero">{{ resumo.manutencao }}</span><span class="cartao__rotulo">Em manutenção</span></article>
+  <article class="cartao"><span class="cartao__numero">{{ resumo.transferencias }}</span><span class="cartao__rotulo">Transferências</span></article>
+</section>
+
+<section class="bloco">
+  <div class="bloco__titulo">
+    <h2>Últimas transferências</h2>
+    <a class="botao botao--leve" href="{{ url_for('ui.transferencias') }}">Ver histórico completo</a>
+  </div>
+  {% with itens = recentes, filtravel = False %}{% include "_tabela_transferencias.html" %}{% endwith %}
+</section>
+{% endblock %}
