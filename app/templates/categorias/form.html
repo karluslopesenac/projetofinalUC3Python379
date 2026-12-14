@@ -1,0 +1,14 @@
+{% extends "base.html" %}
+{% block content %}
+<section class="page-heading"><div><p class="eyebrow">CADASTROS</p>
+<h1>{{ "Editar categoria" if categoria else "Nova categoria" }}</h1></div></section>
+<form method="post" class="panel form-panel">
+  <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+  <label for="nome">Nome da categoria</label>
+  <input id="nome" name="nome" maxlength="100" required value="{{ categoria.nome if categoria else '' }}">
+  <label for="descricao">Descrição</label>
+  <textarea id="descricao" name="descricao" rows="4">{{ categoria.descricao if categoria else '' }}</textarea>
+  <div class="form-actions"><button type="submit">Salvar</button>
+    <a class="button secondary" href="{{ url_for('categorias.index') }}">Cancelar</a></div>
+</form>
+{% endblock %}
