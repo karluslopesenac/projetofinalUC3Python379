@@ -1,34 +1,19 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="pt-BR">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>{% block titulo %}Painel{% endblock %} · Controle de Equipamentos</title>
+  <title>{% block title %}Vértice Patrimônio{% endblock %}</title>
   <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
-  <script src="{{ url_for('static', filename='js/app.js') }}" defer></script>
 </head>
 <body>
-  <header class="topo">
-    <div class="topo__conteudo">
-      <a class="marca" href="{{ url_for('ui.painel') }}">📦 Controle de Equipamentos</a>
-      <button class="menu-botao" type="button" aria-label="Abrir menu" aria-expanded="false" aria-controls="menu">☰</button>
-      <nav id="menu" class="menu">
-        <a href="{{ url_for('ui.painel') }}" class="{{ 'ativo' if request.endpoint == 'ui.painel' }}">Painel</a>
-        <a href="{{ url_for('ui.transferencias') }}" class="{{ 'ativo' if request.endpoint == 'ui.transferencias' }}">Transferências</a>
-        {# Na integração, adicione aqui os links de Equipamentos, Categorias e Locais #}
-      </nav>
-    </div>
-  </header>
-
-  <main class="pagina">
+  <main class="container">
     {% with mensagens = get_flashed_messages(with_categories=true) %}
-      {% for categoria, texto in mensagens %}
-        <div class="alerta alerta--{{ categoria }}" role="status">{{ texto }}</div>
+      {% for categoria, mensagem in mensagens %}
+        <div class="mensagem {{ categoria }}">{{ mensagem }}</div>
       {% endfor %}
     {% endwith %}
-    {% block conteudo %}{% endblock %}
+    {% block content %}{% endblock %}
   </main>
-
-  <footer class="rodape">Projeto acadêmico · Controle de Equipamentos</footer>
 </body>
 </html>
