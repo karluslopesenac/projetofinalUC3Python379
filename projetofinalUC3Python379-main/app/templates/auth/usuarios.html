@@ -1,0 +1,35 @@
+{% extends "base.html" %}
+{% block title %}Usuários | Vértice Patrimônio{% endblock %}
+{% block content %}
+<div class="topo">
+  <div><h1>Usuários</h1><p>Bem-vindo(a), {{ session.get("usuario_nome") }}.</p></div>
+  <form method="post" action="{{ url_for('auth.logout') }}">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    <button class="secundario" type="submit">Sair</button>
+  </form>
+</div>
+{% if perfil == "admin" %}
+  <p><a class="botao" href="{{ url_for('auth.novo_usuario') }}">Cadastrar usuário</a></p>
+{% endif %}
+<div class="painel">
+  <h2>Usuários cadastrados</h2>
+  {% for usuario in usuarios %}
+    <article class="usuario">
+      <div><strong>{{ usuario.nome }}</strong><br><span>{{ usuario.email }} · {{ "Administrador" if usuario.perfil == "admin" else "Consulta" }}</span></div>
+      {% if perfil == "admin" %}
+      <div class="acoes">
+        <a href="{{ url_for('auth.editar_usuario', usuario_id=usuario.id) }}">Editar</a>
+        {% if usuario.id != session.get("usuario_id") %}
+        <form method="post" action="{{ url_for('auth.excluir_usuario', usuario_id=usuario.id) }}" onsubmit="return confirm('Excluir este usuário?')">
+          <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+          <button class="perigo" type="submit">Excluir</button>
+        </form>
+        {% endif %}
+      </div>
+      {% endif %}
+    </article>
+  {% else %}
+    <p>Nenhum usuário cadastrado.</p>
+  {% endfor %}
+</div>
+{% endblock %}

@@ -1,0 +1,25 @@
+{# Reutilizada no painel e no histórico. Espera a variável `itens`. #}
+<div class="tabela-rolagem">
+  <table class="tabela" {% if filtravel %}data-filtravel{% endif %}>
+    <thead>
+      <tr>
+        <th>Data/Hora</th><th>Equipamento</th><th>Origem</th>
+        <th>Destino</th><th>Responsável</th><th>Observação</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for t in itens %}
+      <tr>
+        <td data-rotulo="Data/Hora">{{ t.data|datahora }}</td>
+        <td data-rotulo="Equipamento"><strong>{{ t.equipamento }}</strong></td>
+        <td data-rotulo="Origem">{{ t.origem }}</td>
+        <td data-rotulo="Destino"><span class="etiqueta">→ {{ t.destino }}</span></td>
+        <td data-rotulo="Responsável">{{ t.responsavel }}</td>
+        <td data-rotulo="Observação">{{ t.observacao or '—' }}</td>
+      </tr>
+      {% else %}
+      <tr><td colspan="6" class="vazio">Nenhuma transferência encontrada.</td></tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>

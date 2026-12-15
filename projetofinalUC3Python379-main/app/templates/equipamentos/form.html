@@ -1,0 +1,84 @@
+{% extends "base.html" %}
+
+{% block content %}
+<h1>{{ titulo }}</h1>
+
+{% for categoria, msg in get_flashed_messages(with_categories=true) %}
+  <div class="alerta {{ categoria }}">{{ msg }}</div>
+{% endfor %}
+
+{% if codigo %}
+  <p>Código: <strong>{{ codigo }}</strong></p>
+{% endif %}
+
+<form method="post" action="{{ acao }}" class="formulario">
+  <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+
+  <label>Nome *
+    <input type="text" name="nome" required maxlength="120"
+           value="{{ e.nome if e else '' }}">
+  </label>
+
+  <label>Marca
+    <input type="text" name="marca" maxlength="60"
+           value="{{ e.marca if e else '' }}">
+  </label>
+
+  <label>Modelo
+    <input type="text" name="modelo" maxlength="60"
+           value="{{ e.modelo if e else '' }}">
+  </label>
+
+  <label>Número de série *
+    <input type="text" name="numero_serie" required maxlength="60"
+           value="{{ e.numero_serie if e else '' }}">
+  </label>
+
+  <label>Data de aquisição *
+    <input type="date" name="data_aquisicao" required
+           value="{{ e.data_aquisicao if e else '' }}">
+  </label>
+
+  <label>Valor (R$) *
+    <input type="number" name="valor" required min="0" step="0.01"
+           value="{{ e.valor if e else '' }}">
+  </label>
+
+  <label>Estado *
+    <select name="estado" required>
+      {% for s in estados %}
+        <option value="{{ s }}" {% if (e.estado if e else '') == s %}selected{% endif %}>
+          {{ s|capitalize }}
+        </option>
+      {% endfor %}
+    </select>
+  </label>
+
+  <label>Categoria *
+    <select name="categoria_id" required>
+      <option value="">Selecione...</option>
+      {% for c in categorias %}
+        <option value="{{ c.id }}"
+                {% if ((e.categoria_id if e else '')|string) == (c.id|string) %}selected{% endif %}>
+          {{ c.nome }}
+        </option>
+      {% endfor %}
+    </select>
+  </label>
+
+  <label>Local *
+    <select name="local_id" required>
+      <option value="">Sem local definido</option>
+      {% for l in locais %}
+        <option value="{{ l.id }}"
+                {% if ((e.local_id if e else '')|string) == (l.id|string) %}selected{% endif %}>
+          {{ l.nome }}
+        </option>
+      {% endfor %}
+    </select>
+  </label>
+
+  <button type="submit">Salvar</button>
+  <a href="{{ url_for('equipamentos.lista') }}">Cancelar</a>
+</form>
+{% endblock %}
