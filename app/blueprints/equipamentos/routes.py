@@ -9,6 +9,7 @@ from flask import (Blueprint, abort, flash, redirect, render_template,
                    request, url_for)
 
 from app.security import perfil_requerido
+from app.utils import login_required
 from . import repository as repo
 from . import service
 from .service import ESTADOS, ErroDeServico
@@ -26,6 +27,7 @@ def _contexto_formulario():
 
 
 @bp.get("/")
+@login_required
 def lista():
     filtros = {
         "busca": request.args.get("q", "", type=str),
@@ -58,6 +60,7 @@ def lista():
 
 
 @bp.get("/<int:equipamento_id>")
+@login_required
 def ficha(equipamento_id):
     equipamento = repo.buscar_por_id(equipamento_id)
     if equipamento is None:
@@ -71,10 +74,10 @@ def novo():
     if request.method == "POST":
         try:
             codigo = service.cadastrar(service.ler_formulario(request.form))
-            flash(f"Equipamento {codigo} cadastrado.", "ok")
+            flash(f"Equipamento {codigo} cadastrado.", "success")
             return redirect(url_for("equipamentos.lista"))
         except ErroDeServico as erro:
-            flash(str(erro), "erro")
+            flash(str(erro), "danger")
             return render_template(
                 "equipamentos/form.html",
                 e=request.form,
@@ -106,10 +109,10 @@ def editar(equipamento_id):
     if request.method == "POST":
         try:
             service.editar(equipamento_id, service.ler_formulario(request.form))
-            flash("Equipamento atualizado.", "ok")
+            flash("Equipamento atualizado.", "success")
             return redirect(url_for("equipamentos.ficha", equipamento_id=equipamento_id))
         except ErroDeServico as erro:
-            flash(str(erro), "erro")
+            flash(str(erro), "danger")
             return render_template(
                 "equipamentos/form.html",
                 e=request.form,
@@ -134,7 +137,7 @@ def editar(equipamento_id):
 def excluir(equipamento_id):
     try:
         service.excluir(equipamento_id)
-        flash("Equipamento excluído.", "ok")
+        flash("Equipamento excluído.", "success")
     except ErroDeServico as erro:
-        flash(str(erro), "erro")
+        flash(str(erro), "danger")
     return redirect(url_for("equipamentos.lista"))

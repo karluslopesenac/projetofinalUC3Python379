@@ -1,49 +1,46 @@
 "use strict";
 
 document.addEventListener("DOMContentLoaded", () => {
-  /* Menu mobile */
-  const botao = document.querySelector(".menu-botao");
-  const menu = document.getElementById("menu");
-  if (botao && menu) {
-    botao.addEventListener("click", () => {
-      const aberto = menu.classList.toggle("aberto");
-      botao.setAttribute("aria-expanded", String(aberto));
+  const menuButton = document.querySelector(".menu-botao");
+  const sidebar = document.getElementById("sidebar");
+  const scrim = document.getElementById("sidebar-scrim");
+  const closeMenu = () => {
+    if (!sidebar || !scrim || !menuButton) return;
+    sidebar.classList.remove("is-open");
+    scrim.classList.remove("is-visible");
+    menuButton.setAttribute("aria-expanded", "false");
+  };
+  if (menuButton && sidebar && scrim) {
+    menuButton.addEventListener("click", () => {
+      const open = sidebar.classList.toggle("is-open");
+      scrim.classList.toggle("is-visible", open);
+      menuButton.setAttribute("aria-expanded", String(open));
     });
+    scrim.addEventListener("click", closeMenu);
+    document.addEventListener("keydown", (event) => { if (event.key === "Escape") closeMenu(); });
   }
 
-  /* Filtro rápido na tabela, sem recarregar a página */
-  const tabela = document.querySelector("table[data-filtravel]");
-  const campoBusca = document.querySelector('.filtros input[name="q"]');
-  const contagem = document.querySelector(".contagem");
-  if (tabela && campoBusca) {
-    const linhas = Array.from(tabela.tBodies[0].rows).filter((l) => !l.querySelector(".vazio"));
-    campoBusca.addEventListener("input", () => {
-      const termo = campoBusca.value.trim().toLowerCase();
-      let visiveis = 0;
-      linhas.forEach((linha) => {
-        const mostrar = linha.textContent.toLowerCase().includes(termo);
-        linha.hidden = !mostrar;
-        if (mostrar) visiveis += 1;
+  const table = document.querySelector("table[data-filtravel]");
+  const search = document.querySelector('.filtros input[name="q"]');
+  const count = document.querySelector(".contagem");
+  if (table && search && table.tBodies.length) {
+    const rows = Array.from(table.tBodies[0].rows).filter((row) => !row.querySelector(".vazio"));
+    search.addEventListener("input", () => {
+      const term = search.value.trim().toLowerCase();
+      let visible = 0;
+      rows.forEach((row) => {
+        const show = row.textContent.toLowerCase().includes(term);
+        row.hidden = !show;
+        if (show) visible += 1;
       });
-      if (contagem) contagem.textContent = `${visiveis} registro(s)`;
+      if (count) count.textContent = `${visible} registro(s)`;
     });
   }
-
-  /* Estado de "carregando" no botão de exportar */
-  const exportar = document.getElementById("btn-exportar");
-  if (exportar) {
-    exportar.addEventListener("click", () => {
-      exportar.setAttribute("aria-busy", "true");
-      setTimeout(() => exportar.removeAttribute("aria-busy"), 1500);
-    });
-  }
-
-  /* Confirmação para ações destrutivas: <button data-confirmar="Tem certeza?"> */
-  document.addEventListener("click", (ev) => {
-    const alvo = ev.target.closest("[data-confirmar]");
-    if (alvo && !window.confirm(alvo.dataset.confirmar)) ev.preventDefault();
+  document.addEventListener("click", (event) => {
+    const target = event.target.closest("[data-confirmar]");
+    if (target && !window.confirm(target.dataset.confirmar)) event.preventDefault();
   });
-
-  /* Alertas somem sozinhos */
-  document.querySelectorAll(".alerta").forEach((a) => setTimeout(() => a.remove(), 6000));
+  document.querySelectorAll(".mensagem").forEach((message) => {
+    window.setTimeout(() => message.remove(), 7000);
+  });
 });

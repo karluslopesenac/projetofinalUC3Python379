@@ -1,88 +1,58 @@
-"""Fonte de dados DE DEMONSTRAÇÃO da interface.
-
-Serve para a interface funcionar sozinha antes da integração (dia 4).
-Na integração, troque as implementações destas 3 funções por consultas
-ao banco (Pessoas 1-3), mantendo as assinaturas e as chaves dos
-dicionários descritas em docs/contrato-integracao.md.
-"""
+"""Consultas reais do painel e do histórico de transferências."""
 from datetime import datetime
-
-LOCAIS = [
-    "Almoxarifado",
-    "Biblioteca",
-    "Laboratório 1",
-    "Laboratório 2",
-    "Sala dos Professores",
-]
-
-_EQUIPAMENTOS = [
-    {"id": 1, "nome": "Notebook Dell 01", "status": "Em uso"},
-    {"id": 2, "nome": "Projetor Epson X7", "status": "Disponível"},
-    {"id": 3, "nome": "Impressora HP 402", "status": "Em manutenção"},
-    {"id": 4, "nome": "Notebook Dell 02", "status": "Disponível"},
-    {"id": 5, "nome": "Roteador TP-Link", "status": "Em uso"},
-    {"id": 6, "nome": "Monitor LG 24", "status": "Disponível"},
-    {"id": 7, "nome": "Switch Cisco 8p", "status": "Em manutenção"},
-    {"id": 8, "nome": "Caixa de Som JBL", "status": "Em uso"},
-]
-
-_TRANSFERENCIAS = [
-    (1, datetime(2026, 12, 1, 8, 30), "Notebook Dell 01", "Almoxarifado", "Laboratório 1", "Ana Souza", "Aula de redes"),
-    (2, datetime(2026, 12, 2, 10, 15), "Projetor Epson X7", "Sala dos Professores", "Almoxarifado", "Carlos Lima", ""),
-    (3, datetime(2026, 12, 3, 14, 0), "Impressora HP 402", "Biblioteca", "Almoxarifado", "Marina Alves", "Defeito no rolo"),
-    (4, datetime(2026, 12, 4, 9, 45), "Roteador TP-Link", "Almoxarifado", "Laboratório 2", "Ana Souza", ""),
-    (5, datetime(2026, 12, 7, 11, 20), "Switch Cisco 8p", "Laboratório 2", "Almoxarifado", "João Pereira", "=Enviado para reparo"),
-    (6, datetime(2026, 12, 8, 13, 10), "Caixa de Som JBL", "Almoxarifado", "Biblioteca", "Marina Alves", "Evento de sexta"),
-    (7, datetime(2026, 12, 9, 16, 5), "Monitor LG 24", "Laboratório 1", "Sala dos Professores", "Carlos Lima", ""),
-    (8, datetime(2026, 12, 10, 8, 0), "Notebook Dell 02", "Almoxarifado", "Laboratório 1", "João Pereira", "Reposição"),
-]
+from app.db import get_db
 
 
 def listar_locais():
-    return list(LOCAIS)
+    rows = get_db().execute("SELECT nome FROM locais ORDER BY nome COLLATE NOCASE").fetchall()
+    return [row["nome"] for row in rows]
 
 
 def resumo():
-    """Totais para os cartões do painel."""
-    total = len(_EQUIPAMENTOS)
-    por_status = {}
-    for e in _EQUIPAMENTOS:
-        por_status[e["status"]] = por_status.get(e["status"], 0) + 1
-    return {
-        "total": total,
-        "em_uso": por_status.get("Em uso", 0),
-        "disponiveis": por_status.get("Disponível", 0),
-        "manutencao": por_status.get("Em manutenção", 0),
-        "transferencias": len(_TRANSFERENCIAS),
-    }
+    db = get_db()
+    total = db.execute("SELECT COUNT(*) FROM equipamentos").fetchone()[0]
+    em_uso = db.execute("SELECT COUNT(*) FROM equipamentos WHERE estado='Em uso'").fetchone()[0]
+    disponiveis = db.execute("SELECT COUNT(*) FROM equipamentos WHERE estado='Em estoque'").fetchone()[0]
+    manutencao = db.execute("SELECT COUNT(*) FROM equipamentos WHERE estado='Em manutenção'").fetchone()[0]
+    transferencias = db.execute("SELECT COUNT(*) FROM transferencias").fetchone()[0]
+    return {"total": total, "em_uso": em_uso, "disponiveis": disponiveis,
+            "manutencao": manutencao, "transferencias": transferencias}
 
 
 def listar_transferencias(q=None, inicio=None, fim=None, local=None):
-    """Mais recentes primeiro. `inicio` e `fim` são objetos `date`."""
-    itens = [
-        {
-            "id": i,
-            "data": data,
-            "equipamento": equip,
-            "origem": origem,
-            "destino": destino,
-            "responsavel": resp,
-            "observacao": obs,
-        }
-        for (i, data, equip, origem, destino, resp, obs) in _TRANSFERENCIAS
-    ]
+    sql = """
+        SELECT t.id, t.data_hora AS data, e.nome AS equipamento,
+               lo.nome AS origem, ld.nome AS destino,
+               u.nome AS responsavel, COALESCE(t.observacao, '') AS observacao
+          FROM transferencias t
+          JOIN equipamentos e ON e.id=t.equipamento_id
+          JOIN locais lo ON lo.id=t.local_origem_id
+          JOIN locais ld ON ld.id=t.local_destino_id
+          JOIN usuarios u ON u.id=t.usuario_id
+         WHERE 1=1
+    """
+    params = []
     if q:
-        termo = q.lower()
-        itens = [
-            t for t in itens
-            if termo in " ".join(
-                [t["equipamento"], t["origem"], t["destino"], t["responsavel"], t["observacao"]]
-            ).lower()
-        ]
+        termo = f"%{q}%"
+        sql += " AND (e.nome LIKE ? OR e.codigo LIKE ? OR lo.nome LIKE ? OR ld.nome LIKE ? OR u.nome LIKE ? OR t.observacao LIKE ?)"
+        params.extend([termo] * 6)
     if inicio:
-        itens = [t for t in itens if t["data"].date() >= inicio]
+        sql += " AND date(t.data_hora) >= date(?)"
+        params.append(inicio.isoformat())
     if fim:
-        itens = [t for t in itens if t["data"].date() <= fim]
+        sql += " AND date(t.data_hora) <= date(?)"
+        params.append(fim.isoformat())
     if local:
-        itens = [t for t in itens if local in (t["origem"], t["destino"])]
-    return sorted(itens, key=lambda t: t["data"], reverse=True)
+        sql += " AND (lo.nome = ? OR ld.nome = ?)"
+        params.extend([local, local])
+    sql += " ORDER BY datetime(t.data_hora) DESC, t.id DESC"
+    rows = get_db().execute(sql, params).fetchall()
+    itens = []
+    for row in rows:
+        item = dict(row)
+        try:
+            item["data"] = datetime.fromisoformat(item["data"])
+        except (TypeError, ValueError):
+            item["data"] = datetime.now()
+        itens.append(item)
+    return itens

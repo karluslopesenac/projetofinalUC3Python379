@@ -3,17 +3,55 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#080d19">
   <title>{% block title %}Vértice Patrimônio{% endblock %}</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Manrope:wght@500;600;700;800&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
 </head>
 <body>
-  <main class="container">
-    {% with mensagens = get_flashed_messages(with_categories=true) %}
-      {% for categoria, mensagem in mensagens %}
-        <div class="mensagem {{ categoria }}">{{ mensagem }}</div>
-      {% endfor %}
-    {% endwith %}
-    {% block content %}{% endblock %}
-  </main>
+  {% if usuario_atual %}
+  <button class="sidebar-scrim" id="sidebar-scrim" aria-label="Fechar menu"></button>
+  <aside class="sidebar" id="sidebar">
+    <a class="brand" href="{{ url_for('ui.painel') }}" aria-label="Vértice Patrimônio - Painel">
+      <span class="brand__mark">V</span>
+      <span class="brand__text">VÉRTICE <small>ASSET INTELLIGENCE</small></span>
+    </a>
+    <div class="sidebar__workspace"><span class="workspace__pulse"></span><span>AMBIENTE CORPORATIVO</span><span class="workspace__chevron">⌄</span></div>
+    <nav class="side-nav" aria-label="Navegação principal">
+      <span class="side-nav__label">VISÃO GERAL</span>
+      <a class="side-link {% if request.endpoint == 'ui.painel' %}is-active{% endif %}" href="{{ url_for('ui.painel') }}"><span class="side-link__icon">⌂</span><span>Painel inicial</span></a>
+      <span class="side-nav__label">GESTÃO DE ATIVOS</span>
+      <a class="side-link {% if request.endpoint and request.endpoint.startswith('equipamentos.') %}is-active{% endif %}" href="{{ url_for('equipamentos.lista') }}"><span class="side-link__icon">▣</span><span>Equipamentos</span></a>
+      <a class="side-link {% if request.endpoint and request.endpoint.startswith('categorias.') %}is-active{% endif %}" href="{{ url_for('categorias.index') }}"><span class="side-link__icon">▦</span><span>Categorias</span></a>
+      <a class="side-link {% if request.endpoint and request.endpoint.startswith('locais.') %}is-active{% endif %}" href="{{ url_for('locais.index') }}"><span class="side-link__icon">⌖</span><span>Locais</span></a>
+      <a class="side-link {% if request.endpoint == 'ui.transferencias' %}is-active{% endif %}" href="{{ url_for('ui.transferencias') }}"><span class="side-link__icon">⇄</span><span>Transferências</span></a>
+      {% if usuario_atual.perfil == 'admin' %}
+      <span class="side-nav__label">ADMINISTRAÇÃO</span>
+      <a class="side-link {% if request.endpoint == 'auth.usuarios' %}is-active{% endif %}" href="{{ url_for('auth.usuarios') }}"><span class="side-link__icon">♙</span><span>Usuários</span></a>
+      {% endif %}
+      <span class="side-nav__label">SISTEMA</span>
+      <a class="side-link {% if request.endpoint == 'ui.configuracoes' %}is-active{% endif %}" href="{{ url_for('ui.configuracoes') }}"><span class="side-link__icon">⚙</span><span>Configurações</span></a>
+    </nav>
+    <div class="sidebar__bottom">
+      <div class="system-status"><span class="workspace__pulse"></span><div><strong>Sistema operacional</strong><small>Banco de dados conectado</small></div></div>
+      <div class="profile-card"><span class="account__avatar">{{ usuario_atual.nome[:1]|upper }}</span><div class="profile-card__info"><strong>{{ usuario_atual.nome }}</strong><small>{{ 'Administrador' if usuario_atual.perfil == 'admin' else 'Operador' }}</small></div><form method="post" action="{{ url_for('auth.logout') }}"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><button type="submit" class="logout-button" title="Sair" aria-label="Sair">↗</button></form></div>
+    </div>
+  </aside>
+  {% endif %}
+  <div class="app-shell {% if not usuario_atual %}app-shell--auth{% endif %}">
+    {% if usuario_atual %}
+    <header class="topbar"><button class="menu-botao" id="menu" aria-expanded="false" aria-label="Abrir menu">☰</button><div class="topbar__crumb"><span>VÉRTICE</span><b>/</b>{% block breadcrumb %}Workspace{% endblock %}</div><div class="topbar__right"><span class="topbar__secure">⌑ CONEXÃO SEGURA</span><span class="topbar__divider"></span><span class="topbar__date">GESTÃO PATRIMONIAL</span></div></header>
+    {% endif %}
+    <main class="container {% if not usuario_atual %}container--auth{% endif %}">
+      {% with mensagens = get_flashed_messages(with_categories=true) %}
+        {% for categoria, mensagem in mensagens %}<div class="mensagem {{ categoria }}" role="status">{{ mensagem }}</div>{% endfor %}
+      {% endwith %}
+      {% block content %}{% endblock %}
+      <footer class="site-footer">VÉRTICE PATRIMÔNIO <span>•</span> INTELLIGENT ASSET MANAGEMENT <span>•</span> v1.0</footer>
+    </main>
+  </div>
+  <script src="{{ url_for('static', filename='js/app.js') }}" defer></script>
 </body>
 </html>

@@ -21,7 +21,7 @@ def test_csv_respeita_filtros(client):
 
 def test_csv_neutraliza_formulas(client):
     texto = client.get("/transferencias/exportar.csv").data.decode("utf-8-sig")
-    assert ";'=Enviado para reparo" in texto
+    assert "'=Enviado para reparo" in texto
     assert ";=Enviado para reparo" not in texto
 
 

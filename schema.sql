@@ -17,8 +17,8 @@ CREATE TABLE IF NOT EXISTS categorias (
 
 CREATE TABLE IF NOT EXISTS locais (
     id INTEGER PRIMARY KEY AUTOINCREMENT,
-    nome TEXT NOT NULL,
-    unidade TEXT NOT NULL,
+    nome TEXT NOT NULL COLLATE NOCASE,
+    unidade TEXT NOT NULL COLLATE NOCASE,
     tipo TEXT NOT NULL,
     descricao TEXT,
     responsavel TEXT,
@@ -54,6 +54,7 @@ CREATE TABLE IF NOT EXISTS transferencias (
     local_destino_id INTEGER NOT NULL,
     usuario_id INTEGER NOT NULL,
     data_hora TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    observacao TEXT,
     CHECK (local_origem_id <> local_destino_id),
     FOREIGN KEY (equipamento_id) REFERENCES equipamentos(id) ON DELETE CASCADE,
     FOREIGN KEY (local_origem_id) REFERENCES locais(id) ON DELETE RESTRICT,

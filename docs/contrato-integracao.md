@@ -1,30 +1,20 @@
-# Contrato de integração da interface
+# Integração da aplicação
 
-A interface (Pessoa 4) consome dados por **3 funções** em `app/ui/dados_demo.py`.
-No dia 4, as Pessoas 1–3 substituem o corpo delas por consultas ao banco,
-**sem mudar assinaturas nem chaves**. Os templates não precisam ser alterados.
+A aplicação está integrada diretamente ao SQLite. A camada `app/ui/dados_demo.py` mantém o nome histórico do módulo, mas atualmente contém consultas reais ao banco e não utiliza dados fictícios.
 
-| Função | Retorno |
-|---|---|
-| `listar_locais()` | `list[str]` com os nomes dos locais |
-| `resumo()` | `dict` com `total`, `em_uso`, `disponiveis`, `manutencao`, `transferencias` |
-| `listar_transferencias(q, inicio, fim, local)` | `list[dict]`, mais recentes primeiro |
+## Consultas do painel e histórico
 
-Cada transferência é um `dict` com:
+- `listar_locais()`: retorna os nomes dos locais cadastrados.
+- `resumo()`: calcula totais de equipamentos por estado e total de transferências.
+- `listar_transferencias(q, inicio, fim, local)`: consulta o histórico com filtros opcionais e ordenação mais recente primeiro.
 
-| Chave | Tipo | Observação |
-|---|---|---|
-| `id` | int | |
-| `data` | `datetime` | data/hora da transferência |
-| `equipamento` | str | nome do equipamento |
-| `origem` / `destino` | str | nome do local |
-| `responsavel` | str | |
-| `observacao` | str | pode ser vazio |
+## Registro de transferência
 
-Filtros: `q` (texto livre), `inicio`/`fim` (`datetime.date`), `local` (casa com origem **ou** destino). Todos opcionais (`None`).
+A rota `POST /transferencias/nova` exige perfil Administrador. Ela valida o equipamento e o local de destino, grava origem/destino/usuário/observação no histórico e atualiza o local atual do equipamento dentro da mesma transação SQLite.
 
-## Como plugar
-1. Crie o módulo real (ex.: `app/servicos/transferencias.py`) com as mesmas 3 funções.
-2. Em `app/ui/routes.py`, troque `from . import dados_demo as dados` pelo módulo real.
-3. Rode `pytest`. Os testes usam a fonte de dados demo; ajuste as fixtures se necessário.
-4. Adicione os links de menu das demais telas em `app/templates/base.html`.
+## Regras compartilhadas
+
+- Os perfis persistidos são `admin` e `consulta`.
+- Os estados de equipamento devem corresponder aos valores do `schema.sql`: `Em uso`, `Em estoque`, `Em manutenção` e `Baixado`.
+- O código de patrimônio segue o padrão `PAT-00001`.
+- Os módulos devem acessar o banco por `app.db.get_db()` e abrir operações atômicas com `app.db.transacao()`.

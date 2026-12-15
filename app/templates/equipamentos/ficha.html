@@ -1,6 +1,6 @@
 {% extends "base.html" %}
 
-{% block conteudo %}
+{% block content %}
 <h1>{{ e.codigo }} — {{ e.nome }}</h1>
 
 {% for categoria, msg in get_flashed_messages(with_categories=true) %}
@@ -23,7 +23,7 @@
 <div class="acoes">
   <a href="{{ url_for('equipamentos.lista') }}">← Voltar à lista</a>
 
-  {% if usuario_atual.perfil == 'administrador' %}
+  {% if usuario_atual and usuario_atual.perfil == 'admin' %}
     <a class="botao" href="{{ url_for('equipamentos.editar', equipamento_id=e.id) }}">Editar</a>
 
     <form method="post"

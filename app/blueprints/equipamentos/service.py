@@ -4,6 +4,7 @@ O serviço decide e valida; o repositório só executa o SQL.
 Regras aplicadas aqui: RN01 (código PAT-00001), RN07 (valor >= 0 e data
 não futura), RN08 (número de série único).
 """
+import math
 import sqlite3
 from datetime import date
 
@@ -15,7 +16,7 @@ class ErroDeServico(Exception):
     """Erro de regra de negócio. A mensagem é mostrada ao usuário."""
 
 
-ESTADOS = ("novo", "bom", "em manutenção", "baixado")
+ESTADOS = ("Em uso", "Em estoque", "Em manutenção", "Baixado")
 POR_PAGINA = 10
 
 
@@ -30,7 +31,7 @@ def ler_formulario(form):
     """Converte os campos do formulário em um dicionário tipado."""
     try:
         valor = float(form.get("valor", "").replace(",", "."))
-    except ValueError:
+    except (AttributeError, TypeError, ValueError):
         raise ErroDeServico("Valor inválido.")
 
     return {
@@ -53,12 +54,16 @@ def validar(dados, id_atual=None):
         raise ErroDeServico("O número de série é obrigatório.")
     if dados["categoria_id"] is None:
         raise ErroDeServico("Escolha uma categoria.")
+    if dados["local_id"] is None:
+        raise ErroDeServico("Escolha um local.")
+    if not math.isfinite(dados["valor"]):
+        raise ErroDeServico("Informe um valor válido.")
     if dados["valor"] < 0:  # RN07
         raise ErroDeServico("O valor não pode ser negativo.")
 
     try:
         data = date.fromisoformat(dados["data_aquisicao"])
-    except ValueError:
+    except (TypeError, ValueError):
         raise ErroDeServico("Data de aquisição inválida.")
     if data > date.today():  # RN07
         raise ErroDeServico("A data de aquisição não pode ser futura.")

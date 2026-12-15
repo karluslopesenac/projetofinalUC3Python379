@@ -1,36 +1,16 @@
 """Rotas de login, logout e gerenciamento de usuários."""
-from functools import wraps
 import sqlite3
 from flask import (
     flash, redirect, render_template, request, session, url_for
 )
 from . import auth_bp
 from . import repository, services
-
-def login_required(view):
-    @wraps(view)
-    def wrapped(*args, **kwargs):
-        if not session.get("usuario_id"):
-            flash("Faça login para continuar.", "warning")
-            return redirect(url_for("auth.login"))
-        return view(*args, **kwargs)
-    return wrapped
-
-def admin_required(view):
-    @wraps(view)
-    @login_required
-    def wrapped(*args, **kwargs):
-        usuario = repository.buscar_por_id(session["usuario_id"])
-        if not services.eh_administrador(usuario):
-            flash("Acesso permitido somente ao Administrador.", "danger")
-            return redirect(url_for("auth.usuarios"))
-        return view(*args, **kwargs)
-    return wrapped
+from app.utils import admin_required, login_required
 
 @auth_bp.route("/login", methods=["GET", "POST"])
 def login():
     if session.get("usuario_id"):
-        return redirect(url_for("auth.usuarios"))
+        return redirect(url_for("ui.painel"))
     if request.method == "POST":
         email = request.form.get("email", "")
         senha = request.form.get("senha", "")
@@ -41,7 +21,7 @@ def login():
             session["usuario_nome"] = usuario["nome"]
             session["perfil"] = usuario["perfil"]
             flash("Login realizado com sucesso.", "success")
-            return redirect(url_for("auth.usuarios"))
+            return redirect(url_for("ui.painel"))
         flash("E-mail ou senha inválidos.", "danger")
     return render_template("auth/login.html")
 
@@ -53,7 +33,7 @@ def logout():
     return redirect(url_for("auth.login"))
 
 @auth_bp.get("/usuarios")
-@login_required
+@admin_required
 def usuarios():
     return render_template(
         "auth/usuarios.html",
@@ -91,7 +71,7 @@ def editar_usuario(usuario_id):
     usuario = repository.buscar_por_id(usuario_id)
     if not usuario:
         flash("Usuário não encontrado.", "danger")
-        return redirect(url_for("auth.usuarios"))
+        return redirect(url_for("ui.painel"))
     if request.method == "POST":
         nome = request.form.get("nome", "")
         email = request.form.get("email", "")

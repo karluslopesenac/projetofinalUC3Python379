@@ -1,6 +1,6 @@
 {% extends "base.html" %}
 
-{% block conteudo %}
+{% block content %}
 <h1>{{ titulo }}</h1>
 
 {% for categoria, msg in get_flashed_messages(with_categories=true) %}
@@ -16,38 +16,38 @@
 
   <label>Nome *
     <input type="text" name="nome" required maxlength="120"
-           value="{{ e.nome or '' }}">
+           value="{{ e.nome if e else '' }}">
   </label>
 
   <label>Marca
     <input type="text" name="marca" maxlength="60"
-           value="{{ e.marca or '' }}">
+           value="{{ e.marca if e else '' }}">
   </label>
 
   <label>Modelo
     <input type="text" name="modelo" maxlength="60"
-           value="{{ e.modelo or '' }}">
+           value="{{ e.modelo if e else '' }}">
   </label>
 
   <label>Número de série *
     <input type="text" name="numero_serie" required maxlength="60"
-           value="{{ e.numero_serie or '' }}">
+           value="{{ e.numero_serie if e else '' }}">
   </label>
 
   <label>Data de aquisição *
     <input type="date" name="data_aquisicao" required
-           value="{{ e.data_aquisicao or '' }}">
+           value="{{ e.data_aquisicao if e else '' }}">
   </label>
 
   <label>Valor (R$) *
     <input type="number" name="valor" required min="0" step="0.01"
-           value="{{ e.valor or '' }}">
+           value="{{ e.valor if e else '' }}">
   </label>
 
   <label>Estado *
     <select name="estado" required>
       {% for s in estados %}
-        <option value="{{ s }}" {% if (e.estado or '') == s %}selected{% endif %}>
+        <option value="{{ s }}" {% if (e.estado if e else '') == s %}selected{% endif %}>
           {{ s|capitalize }}
         </option>
       {% endfor %}
@@ -59,19 +59,19 @@
       <option value="">Selecione...</option>
       {% for c in categorias %}
         <option value="{{ c.id }}"
-                {% if (e.categoria_id|string) == (c.id|string) %}selected{% endif %}>
+                {% if ((e.categoria_id if e else '')|string) == (c.id|string) %}selected{% endif %}>
           {{ c.nome }}
         </option>
       {% endfor %}
     </select>
   </label>
 
-  <label>Local
-    <select name="local_id">
+  <label>Local *
+    <select name="local_id" required>
       <option value="">Sem local definido</option>
       {% for l in locais %}
         <option value="{{ l.id }}"
-                {% if (e.local_id|string) == (l.id|string) %}selected{% endif %}>
+                {% if ((e.local_id if e else '')|string) == (l.id|string) %}selected{% endif %}>
           {{ l.nome }}
         </option>
       {% endfor %}

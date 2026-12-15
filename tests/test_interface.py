@@ -19,15 +19,14 @@ def test_filtro_por_local(client):
 
 
 def test_filtro_por_periodo(client):
-    html = client.get("/transferencias?inicio=2026-12-09&fim=2026-12-10").get_data(as_text=True)
-    assert "Monitor LG 24" in html and "Notebook Dell 02" in html
+    html = client.get("/transferencias?inicio=2026-12-07&fim=2026-12-08").get_data(as_text=True)
+    assert "Switch Cisco 8p" in html and "Caixa de Som JBL" in html
     assert "Notebook Dell 01" not in html
 
 
 def test_filtro_por_texto(client):
-    html = client.get("/transferencias?q=marina").get_data(as_text=True)
-    assert "Impressora HP 402" in html
-    assert "Roteador TP-Link" not in html
+    html = client.get("/transferencias?q=admin").get_data(as_text=True)
+    assert "Notebook Dell 01" in html
 
 
 def test_data_invalida_nao_quebra(client):

@@ -1,13 +1,13 @@
 {% extends "base.html" %}
 
-{% block conteudo %}
+{% block content %}
 <h1>Equipamentos</h1>
 
 {% for categoria, msg in get_flashed_messages(with_categories=true) %}
   <div class="alerta {{ categoria }}">{{ msg }}</div>
 {% endfor %}
 
-{% if usuario_atual.perfil == 'administrador' %}
+{% if usuario_atual and usuario_atual.perfil == 'admin' %}
   <a class="botao" href="{{ url_for('equipamentos.novo') }}">+ Novo equipamento</a>
 {% endif %}
 
