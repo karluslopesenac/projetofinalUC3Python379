@@ -1,6 +1,6 @@
 # Vértice Patrimônio
 
-Sistema web de gestão de patrimônio (controle de equipamentos) desenvolvido como projeto final da disciplina **UC3 – Python** (turma 379). A aplicação permite cadastrar equipamentos, organizá-los em categorias e locais, registrar transferências entre locais, acompanhar indicadores em um painel e exportar o histórico para CSV.
+Sistema web de gestão de patrimônio (controle de equipamentos) desenvolvido como projeto final da disciplina **UC3 – Criar aplicações web com Python** (turma 379). A aplicação permite cadastrar equipamentos, organizá-los em categorias e locais, registrar transferências entre locais, acompanhar indicadores em um painel e exportar o histórico para CSV.
 
 O sistema é construído com **Python**, **Flask**, **SQLite** e **templates Jinja2** renderizados no servidor, com CSS e JavaScript puros (sem frameworks de front-end).
 
