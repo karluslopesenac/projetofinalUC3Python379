@@ -1,3 +1,8 @@
+def _corpo_tabela(html):
+    """Trecho da tabela de transferências, sem o formulário e os selects."""
+    return html.split("<tbody>", 1)[1].split("</tbody>", 1)[0]
+
+
 def test_painel_carrega_com_cartoes(client):
     r = client.get("/")
     assert r.status_code == 200
@@ -14,14 +19,16 @@ def test_historico_lista_transferencias(client):
 
 def test_filtro_por_local(client):
     html = client.get("/transferencias?local=Biblioteca").get_data(as_text=True)
-    assert "Caixa de Som JBL" in html
-    assert "Notebook Dell 01" not in html
+    tabela = _corpo_tabela(html)
+    assert "Caixa de Som JBL" in tabela
+    assert "Notebook Dell 01" not in tabela
 
 
 def test_filtro_por_periodo(client):
     html = client.get("/transferencias?inicio=2026-12-07&fim=2026-12-08").get_data(as_text=True)
-    assert "Switch Cisco 8p" in html and "Caixa de Som JBL" in html
-    assert "Notebook Dell 01" not in html
+    tabela = _corpo_tabela(html)
+    assert "Switch Cisco 8p" in tabela and "Caixa de Som JBL" in tabela
+    assert "Notebook Dell 01" not in tabela
 
 
 def test_filtro_por_texto(client):

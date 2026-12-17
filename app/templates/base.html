@@ -3,14 +3,27 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#080d19">
+  <meta name="theme-color" id="meta-theme-color" content="#080d19">
   <title>{% block title %}Vértice Patrimônio{% endblock %}</title>
+  <script>
+    /* Aplica o tema salvo antes da primeira pintura (evita "piscar"). */
+    (function () {
+      try {
+        var t = localStorage.getItem("vertice-tema");
+        if (t === "claro") document.documentElement.dataset.theme = "light";
+        else if (t === "escuro") document.documentElement.dataset.theme = "dark";
+      } catch (e) {}
+    })();
+  </script>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Manrope:wght@500;600;700;800&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
 </head>
 <body>
+  {% if not usuario_atual %}
+  <button type="button" class="theme-toggle theme-toggle--float" data-theme-toggle aria-label="Alternar tema">◐</button>
+  {% endif %}
   {% if usuario_atual %}
   <button class="sidebar-scrim" id="sidebar-scrim" aria-label="Fechar menu"></button>
   <aside class="sidebar" id="sidebar">
@@ -42,7 +55,7 @@
   {% endif %}
   <div class="app-shell {% if not usuario_atual %}app-shell--auth{% endif %}">
     {% if usuario_atual %}
-    <header class="topbar"><button class="menu-botao" id="menu" aria-expanded="false" aria-label="Abrir menu">☰</button><div class="topbar__crumb"><span>VÉRTICE</span><b>/</b>{% block breadcrumb %}Workspace{% endblock %}</div><div class="topbar__right"><span class="topbar__secure">⌑ CONEXÃO SEGURA</span><span class="topbar__divider"></span><span class="topbar__date">GESTÃO PATRIMONIAL</span></div></header>
+    <header class="topbar"><button class="menu-botao" id="menu" aria-expanded="false" aria-label="Abrir menu">☰</button><div class="topbar__crumb"><span>VÉRTICE</span><b>/</b>{% block breadcrumb %}Workspace{% endblock %}</div><div class="topbar__right"><span class="topbar__secure">⌑ CONEXÃO SEGURA</span><button type="button" class="theme-toggle" data-theme-toggle aria-label="Alternar tema">◐</button><span class="topbar__divider"></span><span class="topbar__date">GESTÃO PATRIMONIAL</span></div></header>
     {% endif %}
     <main class="container {% if not usuario_atual %}container--auth{% endif %}">
       {% with mensagens = get_flashed_messages(with_categories=true) %}
